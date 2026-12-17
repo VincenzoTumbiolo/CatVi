@@ -1,0 +1,5 @@
+name: catvi-site
+runtime: go
+description: CatVi agency website (S3 + CloudFront + ACM + Route 53)
+config:
+  aws:region: eu-central-1
