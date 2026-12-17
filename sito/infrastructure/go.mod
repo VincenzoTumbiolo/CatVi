@@ -3,8 +3,8 @@ module github.com/VincenzoTumbiolo/CatVi/sito/infrastructure
 go 1.26.6
 
 require (
-	github.com/pulumi/pulumi-aws/sdk/v7 v7.55.0
-	github.com/pulumi/pulumi/sdk/v3 v3.277.0
+	github.com/pulumi/pulumi-aws/sdk/v7 v7.56.0
+	github.com/pulumi/pulumi/sdk/v3 v3.278.0
 )
 
 require (
