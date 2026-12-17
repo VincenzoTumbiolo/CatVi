@@ -1,0 +1,72 @@
+name: PR check
+
+# Checks of the site on every pull request to main: nothing is deployed. deploy.yml calls the same
+# workflow first. No artifacts are kept: the deploy job builds the site itself.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "sito/**"
+      - ".github/**"
+  workflow_call:
+
+concurrency:
+  group: pr-check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Sito
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: sito/frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (with npm cache)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sito/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # The build runs vue-tsc first: it is also the type check.
+      - name: Lint, unit tests, type check and build
+        run: |
+          npm run lint
+          npm test
+          npm run build
+
+  infrastructure:
+    name: Infrastruttura (Pulumi)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: sito/infrastructure
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: sito/infrastructure/go.mod
+          cache-dependency-path: sito/infrastructure/go.sum
+
+      # The tests run the whole Pulumi program with mocks: no AWS access needed.
+      - name: Format, vet, build and test
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -l .; echo "::error::Run gofmt -w sito/infrastructure"; exit 1; }
+          go vet ./...
+          go build ./...
+          go test ./...

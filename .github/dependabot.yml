@@ -1,0 +1,31 @@
+# At most one pull request a month per ecosystem: every update of that ecosystem in one group.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/sito/frontend"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    # TypeScript 7 (native compiler) breaks vue-tsc and typescript-eslint: stay on 6 until they support it.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+    groups:
+      all-dependencies:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      all-dependencies:
+        patterns: ["*"]
+  - package-ecosystem: gomod
+    directory: "/sito/infrastructure"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      all-dependencies:
+        patterns: ["*"]
