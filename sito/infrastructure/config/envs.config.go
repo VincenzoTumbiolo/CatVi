@@ -27,6 +27,11 @@ type Environments struct {
 	AltDomains   string `env:"alt_domains"`
 	HostedZoneID string `env:"hosted_zone_id"`
 
+	// Zone of the parent domain when hosted_zone_id is a subdomain zone in the same account (e.g.
+	// catvi.vtechstudio.com under vtechstudio.com): the stack writes the NS delegation there.
+	// Empty for a domain with its own registrar delegation.
+	ParentZoneID string `env:"parent_zone_id"`
+
 	// CloudFront edge locations: PriceClass_100 (Europe and North America) is the cheapest.
 	PriceClass string `env:"price_class" default:"PriceClass_100"`
 }
@@ -66,8 +71,16 @@ func (e Environments) validate() error {
 		if e.HostedZoneID == "" || strings.Contains(e.HostedZoneID, "<") {
 			errs = append(errs, errors.New("config hosted_zone_id is required with domain_name"))
 		}
-	} else if e.AltDomains != "" {
-		errs = append(errs, errors.New("config alt_domains needs domain_name"))
+	} else {
+		if e.AltDomains != "" {
+			errs = append(errs, errors.New("config alt_domains needs domain_name"))
+		}
+		if e.ParentZoneID != "" {
+			errs = append(errs, errors.New("config parent_zone_id needs domain_name"))
+		}
+	}
+	if e.ParentZoneID != "" && e.ParentZoneID == e.HostedZoneID {
+		errs = append(errs, errors.New("config parent_zone_id must differ from hosted_zone_id"))
 	}
 	for _, d := range e.Domains() {
 		if !domainPattern.MatchString(d) {

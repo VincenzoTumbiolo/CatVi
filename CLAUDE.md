@@ -13,7 +13,7 @@ agency website in `sito/`.
   Every animation must degrade under `prefers-reduced-motion`. Covers are hand-written SVG.
 - `sito/infrastructure`: Pulumi Go mirroring VTechProfessional (`main.go` → `config` → `src` →
   `src/site`): private S3 bucket, CloudFront with SPA routing function and security headers, ACM +
-  Route 53 only with `domain_name`. Project `catvi-site`, stack `organization/catvi-site/<SITE_PREFIX>`,
+  Route 53 only with `domain_name` (optional `parent_zone_id` writes the NS delegation of a subdomain zone, today catvi.vtechstudio.com). Project `catvi-site`, stack `organization/catvi-site/<SITE_PREFIX>`,
   resources `<SITE_PREFIX>-<suffix>`.
 - CI: `.github/workflows/pr-check.yml` (PRs to main) and `deploy.yml` (push to main touching `sito/`
   or `.github/`), settings from the `PROD_ENV_FILE_EU_CENTRAL_1` secret via

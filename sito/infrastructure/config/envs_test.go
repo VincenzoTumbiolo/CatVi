@@ -65,3 +65,23 @@ func TestAltDomainsNeedDomain(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestParentZoneChecks(t *testing.T) {
+	t.Setenv("SITE_PREFIX", "catvi-site")
+	t.Setenv("domain_name", "")
+	t.Setenv("alt_domains", "")
+	t.Setenv("hosted_zone_id", "")
+	t.Setenv("parent_zone_id", "Z1")
+	if _, err := GetEnvironments("catvi-site"); err == nil || !strings.Contains(err.Error(), "parent_zone_id needs domain_name") {
+		t.Fatalf("got %v", err)
+	}
+	t.Setenv("domain_name", "catvi.vtechstudio.com")
+	t.Setenv("hosted_zone_id", "Z1")
+	if _, err := GetEnvironments("catvi-site"); err == nil || !strings.Contains(err.Error(), "must differ") {
+		t.Fatalf("got %v", err)
+	}
+	t.Setenv("hosted_zone_id", "Z2")
+	if _, err := GetEnvironments("catvi-site"); err != nil {
+		t.Fatal(err)
+	}
+}

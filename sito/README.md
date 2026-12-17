@@ -64,7 +64,8 @@ Il modulo contatti non ha backend: apre il programma di posta con il messaggio p
 ## Pubblicazione
 
 Solo dalla pipeline, a ogni push su `main` che tocca `sito/` o `.github/` (i documenti in `doc/` non
-pubblicano nulla). Senza dominio il sito risponde su `dxxxx.cloudfront.net`. Preparazione una tantum:
+pubblicano nulla). Per ora il sito risponde su `https://catvi.vtechstudio.com` (sottodominio con zona
+Route 53 propria, delegata dallo stack con `parent_zone_id`); senza dominio userebbe `dxxxx.cloudfront.net`. Preparazione una tantum:
 `../deployConfiguration/sito/README.md`.
 
 Nessuna nuova variabile d'ambiente per lo sviluppo locale.

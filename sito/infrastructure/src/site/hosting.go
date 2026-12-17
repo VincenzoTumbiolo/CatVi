@@ -56,7 +56,11 @@ func (m *Module) SetupHosting() (*Hosting, error) {
 	if err != nil {
 		return nil, err
 	}
-	viewerCert, err := m.viewerCertificate()
+	delegation, err := m.Delegation()
+	if err != nil {
+		return nil, err
+	}
+	viewerCert, err := m.viewerCertificate(delegation)
 	if err != nil {
 		return nil, err
 	}
@@ -146,11 +150,11 @@ func (m *Module) privateBucket() (*s3.Bucket, error) {
 
 // viewerCertificate is the ACM certificate of the custom domain, or CloudFront's default certificate
 // (*.cloudfront.net) when the site has no domain yet.
-func (m *Module) viewerCertificate() (*cloudfront.DistributionViewerCertificateArgs, error) {
+func (m *Module) viewerCertificate(delegation *route53.Record) (*cloudfront.DistributionViewerCertificateArgs, error) {
 	if !m.Env.HasDomain() {
 		return &cloudfront.DistributionViewerCertificateArgs{CloudfrontDefaultCertificate: pulumi.Bool(true)}, nil
 	}
-	cert, err := m.certificate()
+	cert, err := m.certificate(delegation)
 	if err != nil {
 		return nil, err
 	}
@@ -159,8 +163,9 @@ func (m *Module) viewerCertificate() (*cloudfront.DistributionViewerCertificateA
 	}, nil
 }
 
-// certificate requests the CloudFront certificate in us-east-1, validated through Route 53.
-func (m *Module) certificate() (pulumi.StringInput, error) {
+// certificate requests the CloudFront certificate in us-east-1, validated through Route 53. The
+// validation waits for the zone delegation, if any: ACM can only read the zone once it answers.
+func (m *Module) certificate(delegation *route53.Record) (pulumi.StringInput, error) {
 	ctx := m.Ctx
 	useast, err := aws.NewProvider(ctx, m.Name("us-east-1"), &aws.ProviderArgs{Region: pulumi.String("us-east-1")})
 	if err != nil {
@@ -186,9 +191,13 @@ func (m *Module) certificate() (pulumi.StringInput, error) {
 		}
 		fqdns = append(fqdns, record.Fqdn)
 	}
+	opts := []pulumi.ResourceOption{pulumi.Provider(useast)}
+	if delegation != nil {
+		opts = append(opts, pulumi.DependsOn([]pulumi.Resource{delegation}))
+	}
 	validation, err := acm.NewCertificateValidation(ctx, m.Name("cert-validation"), &acm.CertificateValidationArgs{
 		CertificateArn: cert.Arn, ValidationRecordFqdns: fqdns,
-	}, pulumi.Provider(useast))
+	}, opts...)
 	if err != nil {
 		return nil, err
 	}

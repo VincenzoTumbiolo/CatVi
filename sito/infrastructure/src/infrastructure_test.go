@@ -50,6 +50,15 @@ func (m *mocks) Call(args pulumi.MockCallArgs) (resource.PropertyMap, error) {
 	case "aws:index/getCallerIdentity:getCallerIdentity":
 		return resource.PropertyMap{"accountId": resource.NewStringProperty("123456789012")}, nil
 	case "aws:route53/getZone:getZone":
+		switch args.Args["zoneId"].StringValue() {
+		case "ZPARENT":
+			return resource.PropertyMap{"name": resource.NewStringProperty("vtechstudio.com.")}, nil
+		case "ZSUB":
+			return resource.PropertyMap{
+				"name":        resource.NewStringProperty("catvi.vtechstudio.com."),
+				"nameServers": resource.NewArrayProperty([]resource.PropertyValue{resource.NewStringProperty("ns-1.awsdns-01.com."), resource.NewStringProperty("ns-2.awsdns-02.net.")}),
+			}, nil
+		}
 		return resource.PropertyMap{"name": resource.NewStringProperty("catvi.it.")}, nil
 	}
 	return args.Args, nil
@@ -122,5 +131,36 @@ func TestInfrastructureWithoutDomain(t *testing.T) {
 	}
 	if !dist["viewerCertificate"].ObjectValue()["cloudfrontDefaultCertificate"].BoolValue() {
 		t.Fatalf("viewer certificate %v", dist["viewerCertificate"])
+	}
+}
+
+func TestInfrastructureDelegatesSubdomainZone(t *testing.T) {
+	t.Setenv("SITE_PREFIX", "catvi-site")
+	t.Setenv("domain_name", "catvi.vtechstudio.com")
+	t.Setenv("alt_domains", "")
+	t.Setenv("hosted_zone_id", "ZSUB")
+	t.Setenv("parent_zone_id", "ZPARENT")
+	m := run(t)
+	ns := m.resources["aws:route53/record:Record::catvi-site-delegation"]
+	if ns == nil {
+		t.Fatal("no delegation record")
+	}
+	if ns["zoneId"].StringValue() != "ZPARENT" || ns["name"].StringValue() != "catvi.vtechstudio.com" || ns["type"].StringValue() != "NS" {
+		t.Fatalf("delegation %v", ns)
+	}
+	if n := len(ns["records"].ArrayValue()); n != 2 {
+		t.Fatalf("name servers %d", n)
+	}
+}
+
+func TestInfrastructureWithoutParentZoneHasNoDelegation(t *testing.T) {
+	t.Setenv("SITE_PREFIX", "catvi-site")
+	t.Setenv("domain_name", "catvi.it")
+	t.Setenv("alt_domains", "")
+	t.Setenv("hosted_zone_id", "Z123")
+	t.Setenv("parent_zone_id", "")
+	m := run(t)
+	if m.resources["aws:route53/record:Record::catvi-site-delegation"] != nil {
+		t.Fatal("unexpected delegation record")
 	}
 }
