@@ -1,0 +1,193 @@
+name: Deploy
+
+# Every push/merge to main that touches the site: the same checks as pull requests, then
+# `pulumi up` of the hosting (bucket, certificate, CloudFront, DNS), the upload of the site to S3
+# and the CloudFront invalidation. Settings from the PROD_ENV_FILE_EU_CENTRAL_1 secret
+# (deployConfiguration/sito, outside git). Changes to doc/ deploy nothing.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sito/**"
+      - ".github/**"
+      - "!**/*.md"
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: 1 · Controlli
+    uses: ./.github/workflows/pr-check.yml
+
+  deploy:
+    name: 2 · Infrastruttura · 3 · Sito
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      site_url: ${{ steps.outputs.outputs.siteUrl }}
+    env:
+      AWS_EC2_METADATA_DISABLED: "true"
+      PULUMI_BUCKET: ${{ vars.PULUMI_BUCKET }}
+      PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Load deployment configuration
+        id: config
+        env:
+          PRODUCTION_ENV: ${{ secrets.PROD_ENV_FILE_EU_CENTRAL_1 }}
+        run: |
+          missing=""
+          [[ -n "$PULUMI_CONFIG_PASSPHRASE" ]] || missing+=" the PULUMI_CONFIG_PASSPHRASE secret (Settings → Secrets and variables → Actions → Secrets, repository level, not an environment);"
+          [[ -n "$PULUMI_BUCKET" ]] || missing+=" the PULUMI_BUCKET variable (Settings → Secrets and variables → Actions → Variables, value vtechstudio-infrastructure-state: a variable, not a secret);"
+          if [[ -n "$missing" ]]; then
+            echo "::error title=Pulumi state not configured::Missing$missing run deployConfiguration/sito/setup-github.sh or add it by hand. Nothing was deployed."
+            exit 1
+          fi
+          bash .github/scripts/load-deploy-config.sh
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: sito/infrastructure/go.mod
+          cache-dependency-path: sito/infrastructure/go.sum
+
+      - name: Setup Node.js (with npm cache)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: sito/frontend/package-lock.json
+
+      # Already linted, tested and type-checked by the checks job: only the Vite build here.
+      - name: Build the site
+        working-directory: sito/frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx vite build || { rc=$?; echo "::error title=Site build failed::Vite errors above. Nothing was deployed. Reproduce with: cd sito/frontend && npx vite build"; exit $rc; }
+          mv dist ../site
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ steps.config.outputs.role_arn }}
+          aws-region: ${{ steps.config.outputs.aws_region }}
+
+      - name: Setup Pulumi
+        uses: pulumi/actions@v6
+
+      # ── 2. Hosting of the site ──
+      - name: Pulumi up
+        working-directory: sito/infrastructure
+        env:
+          STACK_NAME: ${{ steps.config.outputs.stack_name }}
+        run: |
+          set -euo pipefail
+          pulumi login "s3://${PULUMI_BUCKET}" > /dev/null || {
+            echo "::error title=Pulumi state bucket unreachable::Cannot open s3://${PULUMI_BUCKET}. Check the PULUMI_BUCKET variable and the deploy role. Nothing was changed."
+            exit 1
+          }
+          pulumi stack select "$STACK_NAME" 2>/dev/null || pulumi stack init "$STACK_NAME"
+          # A first deploy waits on slow resources (certificate validation, then CloudFront).
+          # Interrupt pulumi with SIGINT well before the job timeout: it then saves the state and
+          # releases the stack lock. A job killed by GitHub leaves the lock behind.
+          timeout --signal=INT --kill-after=10m 45m pulumi up --stack "$STACK_NAME" --yes --suppress-progress || {
+            rc=$?
+            if [[ $rc -eq 124 ]]; then
+              echo "::error title=Pulumi up interrupted after 45m::Slow resources were still being created (certificate validation, CloudFront distribution). Pulumi saved its state and released the lock: re-run this deploy and it resumes where it stopped."
+              exit 1
+            fi
+            echo "::error title=Pulumi up failed::The hosting update stopped (resource and cause above); the site was not uploaded. Common causes: 'CNAMEAlreadyExists' → the domain is still on another CloudFront distribution; 'not inside the hosted zone' → wrong hosted_zone_id; AccessDenied → deploy role policy; 'the stack is currently locked' → a previous run was cancelled or timed out: make sure no Deploy is running, delete the lock file named above (aws s3 rm, vtech account). Fix it and re-run: Pulumi resumes from the current state."
+            exit 1
+          }
+
+      - name: Read infrastructure outputs
+        id: outputs
+        working-directory: sito/infrastructure
+        env:
+          STACK_NAME: ${{ steps.config.outputs.stack_name }}
+        run: |
+          set -euo pipefail
+          for output in frontendBucketName frontendDistributionId siteUrl frontendDistributionDomain; do
+            value="$(pulumi stack output "$output" --stack "$STACK_NAME")"
+            [[ -n "$value" ]] || { echo "::error::Pulumi did not export $output"; exit 1; }
+            # The site URL and the CloudFront domain are public: keep them readable in the logs.
+            [[ "$output" == siteUrl || "$output" == frontendDistributionDomain ]] || echo "::add-mask::$value"
+            printf '%s=%s\n' "$output" "$value" >> "$GITHUB_OUTPUT"
+          done
+
+      # ── 3. Site: hashed files first (cached for a year), then index.html and the rest without
+      # cache, removing stale files.
+      - name: Upload the site
+        working-directory: sito/site
+        env:
+          BUCKET: ${{ steps.outputs.outputs.frontendBucketName }}
+          SITE_URL: ${{ steps.outputs.outputs.siteUrl }}
+        run: |
+          set -euo pipefail
+          # Canonical, link previews, robots.txt and sitemap.xml need the public address, known
+          # only now: the build leaves __SITE_URL__ in their place.
+          site_url="${SITE_URL%/}"
+          for file in index.html robots.txt sitemap.xml; do
+            [ -f "$file" ] && sed -i "s#__SITE_URL__#${site_url}#g" "$file"
+          done
+          if grep -q "__SITE_URL__" index.html robots.txt sitemap.xml; then
+            echo "::error::__SITE_URL__ left in the site files"; exit 1
+          fi
+          if [ -d assets ]; then
+            aws s3 sync assets "s3://$BUCKET/assets" --only-show-errors --cache-control "public,max-age=31536000,immutable"
+          fi
+          aws s3 sync . "s3://$BUCKET" --only-show-errors --exclude "assets/*" --cache-control "no-cache,max-age=0,must-revalidate" --delete
+
+      - name: Invalidate the CloudFront cache
+        env:
+          DISTRIBUTION: ${{ steps.outputs.outputs.frontendDistributionId }}
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/*" > /dev/null
+
+      - name: Deploy summary
+        env:
+          SITE_URL: ${{ steps.outputs.outputs.siteUrl }}
+        run: |
+          {
+            echo "### Deploy completato: $SITE_URL"
+            echo ""
+            echo "Il controllo che il sito risponda è nel job **4 · Smoke test**: se fallisce, il deploy resta valido."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # 4. Smoke test, apart from the deploy: it only reads the public site. If it fails the run stays
+  # green (continue-on-error) with a warning: the site is already published.
+  smoke:
+    name: 4 · Smoke test
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - name: Home page and an inner route
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.site_url }}
+        run: |
+          for attempt in $(seq 1 20); do
+            home="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$SITE_URL/" || true)"
+            inner="$(curl -s --max-time 10 "$SITE_URL/servizi" || true)"
+            if [[ "$home" == "200" ]] && grep -q '<div id="app">' <<<"$inner"; then
+              echo "Site up: $SITE_URL after $attempt check(s)"
+              echo "### Smoke test superato: $SITE_URL risponde (home e /servizi)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::warning title=Smoke test failed (site is published)::$SITE_URL home HTTP $home; /servizi did not serve the app. No answer → DNS still propagating (re-run this job); 403 → bucket policy or SPA routing function."
+          echo "### Smoke test fallito (il sito è pubblicato): home HTTP $home" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
