@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { site } from '#site'
-import LogoMark from './LogoMark.vue'
+import { footer } from '@/content/site'
 
 const year = new Date().getFullYear()
 </script>
@@ -9,11 +9,11 @@ const year = new Date().getFullYear()
   <footer class="footer">
     <div class="wrap grid">
       <div class="about">
-        <RouterLink to="/" class="brand">
-          <LogoMark class="mark" />
-          <span>{{ site.name }}</span>
-        </RouterLink>
-        <p>{{ site.tagline }}.<br />{{ site.area }}.</p>
+        <p class="tagline">
+          <span class="serif">{{ footer.story }}</span> e
+          <span class="mono">{{ footer.code }}</span>
+        </p>
+        <p class="area">{{ site.area }}</p>
       </div>
       <nav aria-label="Pagine">
         <h2>Pagine</h2>
@@ -30,26 +30,33 @@ const year = new Date().getFullYear()
         </a>
       </div>
     </div>
-    <div class="wrap legal">
-      <span>© {{ year }} {{ site.name }}</span>
-      <RouterLink to="/privacy">Privacy</RouterLink>
+    <div class="wrap">
+      <div class="legal">
+        <span>© {{ year }} {{ site.name }}</span>
+        <RouterLink to="/privacy">Privacy</RouterLink>
+      </div>
+    </div>
+    <div class="giant" aria-hidden="true">
+      <span>{{ site.name }}</span>
     </div>
   </footer>
 </template>
 
 <style scoped>
 .footer {
-  padding-top: 64px;
-  background: var(--ink);
-  color: rgb(255 255 255 / 75%);
+  position: relative;
+  padding-top: clamp(64px, 9vw, 120px);
+  background: var(--ottanio-950);
+  color: var(--on-dark);
   font-size: 0.95rem;
+  overflow: hidden;
 }
 
 .grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
   gap: 40px;
-  padding-bottom: 48px;
+  padding-bottom: 56px;
 }
 
 .grid > * {
@@ -58,36 +65,45 @@ const year = new Date().getFullYear()
   gap: 10px;
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+.tagline {
+  max-width: 14ch;
   color: #fff;
-  font: 800 1.5rem/1 var(--font-heading);
-  text-decoration: none;
+  font: 700 clamp(1.8rem, 3.4vw, 2.6rem)/1.05 var(--font-heading);
+  letter-spacing: -0.03em;
 }
 
-.mark {
-  width: 30px;
-  height: 30px;
+.tagline .serif {
+  color: var(--magenta-light);
+}
+
+.tagline .mono {
+  color: var(--cyan-light);
+  font-size: 0.86em;
+}
+
+.area {
+  margin-top: 12px;
 }
 
 h2 {
-  color: #fff;
-  font: 600 0.8rem/1 var(--font-body);
-  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+  color: var(--cyan-light);
+  font: 500 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 a {
-  color: rgb(255 255 255 / 85%);
-  text-decoration: none;
   width: fit-content;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.4s var(--ease-out);
+  overflow-wrap: anywhere;
 }
 
 a:hover {
-  color: #fff;
-  text-decoration: underline;
+  background-size: 100% 1px;
 }
 
 .legal {
@@ -95,13 +111,46 @@ a:hover {
   justify-content: space-between;
   gap: 16px;
   padding-block: 20px;
-  border-top: 1px solid rgb(255 255 255 / 12%);
-  font-size: 0.85rem;
+  border-top: 1px solid var(--line-dark);
+  font: 400 0.8rem/1.4 var(--font-mono);
+}
+
+.giant {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+  margin-bottom: -0.2em;
+  font: 800 clamp(6rem, 29vw, 26rem)/0.8 var(--font-heading);
+  letter-spacing: -0.07em;
+  user-select: none;
+}
+
+.giant span {
+  background: linear-gradient(
+      100deg,
+      var(--ottanio-800) 30%,
+      var(--ottanio) 45%,
+      var(--teal) 50%,
+      var(--ottanio) 55%,
+      var(--ottanio-800) 70%
+    )
+    0 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 1.6s var(--ease-out);
+}
+
+.footer:hover .giant span {
+  background-position: 100% 0;
 }
 
 @media (max-width: 760px) {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .about {
+    grid-column: 1 / -1;
   }
 }
 </style>

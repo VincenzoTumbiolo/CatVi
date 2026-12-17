@@ -33,7 +33,21 @@ export const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior: (to, _from, saved) => saved ?? (to.hash ? { el: to.hash } : { top: 0 }),
+  // Waits for the page transition (App.vue) so the old page does not jump before leaving.
+  scrollBehavior: (to, from, saved) =>
+    new Promise((resolve) => {
+      const samePage = to.path === from.path
+      setTimeout(
+        () =>
+          resolve(
+            saved ??
+              (to.hash
+                ? { el: to.hash, behavior: samePage ? 'smooth' : 'instant' }
+                : { top: 0, behavior: 'instant' }),
+          ),
+        samePage ? 0 : 380,
+      )
+    }),
 })
 
 router.afterEach((to) => {

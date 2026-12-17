@@ -1,140 +1,158 @@
 <script setup lang="ts">
-import { areas, packages } from '@/content/site'
+import { areas, home, servicesPage } from '@/content/site'
+import { vReveal } from '@/motion'
 import PageHero from '@/components/PageHero.vue'
-import AreaArt from '@/components/art/AreaArt.vue'
+import PackageGrid from '@/components/PackageGrid.vue'
+import StepsLine from '@/components/StepsLine.vue'
 import CtaBand from '@/components/CtaBand.vue'
 </script>
 
 <template>
-  <PageHero
-    eyebrow="Servizi"
-    title="Tutto quello che serve per farsi conoscere e lavorare meglio"
-    lead="Puoi sceglierci per un solo servizio o per un progetto completo: in entrambi i casi hai un unico gruppo di lavoro che parla la lingua della comunicazione e quella della tecnologia."
-  />
+  <PageHero :label="servicesPage.label" :title="servicesPage.title" :lead="servicesPage.lead" />
 
-  <section class="section list">
+  <section class="section paper">
     <div class="wrap areas">
-      <article v-for="a in areas" :id="a.id" :key="a.id" class="card area">
-        <div class="head">
-          <AreaArt :kind="a.id" class="art" />
-          <div>
-            <h2>{{ a.title }}</h2>
-            <p class="lead">{{ a.lead }}</p>
-          </div>
+      <article v-for="(a, i) in areas" :id="a.id" :key="a.id" class="area">
+        <div class="side">
+          <span class="num mono">0{{ i + 1 }}/0{{ areas.length }}</span>
+          <h2>{{ a.title }}</h2>
+          <p class="lead">{{ a.lead }}</p>
         </div>
-        <ul class="check-list items">
-          <li v-for="item in a.items" :key="item">{{ item }}</li>
+        <ul class="items">
+          <li v-for="(item, j) in a.items" :key="item" v-reveal="j">
+            <span class="mono">{{ String(j + 1).padStart(2, '0') }}</span>
+            <span class="item">{{ item }}</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </li>
         </ul>
       </article>
     </div>
   </section>
 
-  <section class="section packages">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Pacchetti</p>
-        <h2>Per cominciare</h2>
-        <p class="lead">
-          Tre combinazioni pronte, da adattare alla tua attività. Prezzi e tempi li definiamo
-          insieme dopo il primo incontro.
-        </p>
-      </div>
-      <div class="grid">
-        <article v-for="p in packages" :key="p.name" class="card package">
-          <h3>{{ p.name }}</h3>
-          <p class="for">{{ p.forWho }}</p>
-          <ul class="check-list">
-            <li v-for="item in p.includes" :key="item">{{ item }}</li>
-          </ul>
-        </article>
-      </div>
-    </div>
-  </section>
-
+  <PackageGrid
+    :label="home.packages.label"
+    :title="servicesPage.packagesTitle"
+    :lead="servicesPage.packagesLead"
+  />
+  <StepsLine />
   <CtaBand />
 </template>
 
 <style scoped>
-.list {
-  padding-top: 0;
-}
-
 .areas {
   display: grid;
-  gap: 24px;
+  gap: clamp(72px, 10vw, 140px);
 }
 
 .area {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 32px;
-  padding: clamp(28px, 4vw, 48px);
-  scroll-margin-top: 96px;
-}
-
-.head {
-  display: flex;
-  gap: 24px;
+  grid-template-columns: 0.9fr 1.1fr;
   align-items: start;
+  gap: clamp(32px, 6vw, 96px);
+  scroll-margin-top: var(--header);
 }
 
-.head h2 {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
+.side {
+  position: sticky;
+  top: calc(var(--header) + 32px);
+  display: grid;
+  gap: 18px;
 }
 
-.head .lead {
-  margin-top: 10px;
+.num {
+  color: var(--magenta);
+  font-size: 0.85rem;
 }
 
-.art {
-  flex: none;
-  width: 80px;
-  height: 80px;
+.side h2 {
+  font-size: clamp(2.2rem, 4.6vw, 4rem);
+}
+
+.side .lead {
+  color: var(--ink);
+  font: 400 clamp(1.4rem, 2.2vw, 1.9rem) / 1.2 var(--font-serif);
+  font-style: italic;
 }
 
 .items {
-  grid-template-columns: 1fr 1fr;
-  align-content: center;
-  column-gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
 }
 
-.packages {
-  background: var(--surface);
-}
-
-.grid {
+.items li {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(20px, 2.6vw, 30px) 8px;
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
 }
 
-.package {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  padding: 32px;
-  background: var(--paper);
-  box-shadow: none;
+.items li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ottanio);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.5s var(--ease-out);
 }
 
-.for {
-  color: var(--muted);
+.items li:hover::before {
+  transform: scaleY(1);
 }
 
-@media (max-width: 900px) {
-  .area,
-  .grid {
+.items .mono {
+  color: var(--ottanio);
+  font-size: 0.8rem;
+  transition: color 0.3s var(--ease);
+}
+
+.item {
+  font: 600 clamp(1.2rem, 2vw, 1.6rem) / 1.2 var(--font-heading);
+  letter-spacing: -0.02em;
+  transition:
+    color 0.3s var(--ease),
+    transform 0.5s var(--ease-out);
+}
+
+.items .arrow {
+  color: var(--ottanio);
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.5s var(--ease-out),
+    color 0.3s var(--ease);
+}
+
+.items li:hover .item,
+.items li:hover .mono,
+.items li:hover .arrow {
+  color: #fff;
+}
+
+.items li:hover .item {
+  transform: translateX(8px);
+}
+
+.items li:hover .arrow {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 860px) {
+  .area {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 520px) {
-  .head {
-    flex-direction: column;
-  }
-
-  .items {
-    grid-template-columns: 1fr;
+  .side {
+    position: static;
   }
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
-  <svg viewBox="0 0 40 40" aria-hidden="true">
-    <rect x="2" y="2" width="10" height="36" rx="5" fill="#009cbb" />
-    <rect x="15" y="12" width="10" height="26" rx="5" fill="#045c66" />
-    <rect x="28" y="2" width="10" height="26" rx="5" fill="#9e1f70" />
+  <svg viewBox="0 0 48 32" aria-hidden="true">
+    <circle cx="16" cy="16" r="14" fill="#9e1f70" />
+    <circle cx="32" cy="16" r="14" fill="#009cbb" />
+    <path d="M24 4.51 A14 14 0 0 1 24 27.49 A14 14 0 0 1 24 4.51 Z" fill="currentColor" />
   </svg>
 </template>

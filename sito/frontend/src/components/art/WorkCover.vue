@@ -4,8 +4,6 @@ import type { CoverKind } from '@/content/site'
 defineProps<{ kind: CoverKind }>()
 
 const background: Record<CoverKind, string> = {
-  hub: '#045c66',
-  web: '#009cbb',
   portal: '#008c95',
   photo: '#9e1f70',
   video: '#161e20',
@@ -18,36 +16,7 @@ const background: Record<CoverKind, string> = {
     <rect x="330" y="-40" width="60" height="180" rx="30" fill="#ffffff" opacity="0.12" />
     <rect x="-20" y="150" width="60" height="160" rx="30" fill="#ffffff" opacity="0.12" />
 
-    <g v-if="kind === 'hub'">
-      <rect x="80" y="40" width="240" height="170" rx="16" fill="#ffffff" />
-      <rect x="100" y="58" width="90" height="12" rx="6" fill="#161e20" />
-      <g v-for="row in 4" :key="row">
-        <rect
-          v-for="col in 5"
-          :key="col"
-          :x="100 + (col - 1) * 42"
-          :y="82 + (row - 1) * 30"
-          width="34"
-          height="22"
-          rx="6"
-          :fill="(row + col) % 5 === 0 ? '#9e1f70' : (row * col) % 3 === 0 ? '#009cbb' : '#e3f2f5'"
-        />
-      </g>
-    </g>
-
-    <g v-else-if="kind === 'web'">
-      <rect x="70" y="36" width="260" height="180" rx="16" fill="#ffffff" />
-      <circle cx="90" cy="54" r="5" fill="#9e1f70" />
-      <circle cx="106" cy="54" r="5" fill="#009cbb" />
-      <circle cx="122" cy="54" r="5" fill="#008c95" />
-      <rect x="90" y="76" width="140" height="16" rx="8" fill="#161e20" />
-      <rect x="90" y="100" width="180" height="10" rx="5" fill="#161e20" opacity="0.25" />
-      <rect x="90" y="116" width="150" height="10" rx="5" fill="#161e20" opacity="0.25" />
-      <rect x="90" y="140" width="80" height="26" rx="13" fill="#9e1f70" />
-      <rect x="90" y="180" width="220" height="20" rx="8" fill="#e3f2f5" />
-    </g>
-
-    <g v-else-if="kind === 'portal'">
+    <g v-if="kind === 'portal'">
       <rect
         v-for="i in 3"
         :key="i"

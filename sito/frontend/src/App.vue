@@ -7,7 +7,13 @@ import SiteFooter from './components/SiteFooter.vue'
   <a href="#main" class="skip">Vai al contenuto</a>
   <SiteHeader />
   <main id="main">
-    <RouterView />
+    <RouterView v-slot="{ Component, route }">
+      <Transition name="page" mode="out-in">
+        <div :key="route.path">
+          <component :is="Component" />
+        </div>
+      </Transition>
+    </RouterView>
   </main>
   <SiteFooter />
 </template>
@@ -17,11 +23,11 @@ import SiteFooter from './components/SiteFooter.vue'
   position: absolute;
   left: 16px;
   top: -60px;
-  z-index: 20;
+  z-index: 40;
   padding: 10px 16px;
   border-radius: var(--pill);
-  background: var(--ink);
-  color: #fff;
+  background: #fff;
+  color: var(--ottanio-900);
 }
 
 .skip:focus {

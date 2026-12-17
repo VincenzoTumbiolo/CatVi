@@ -5,7 +5,7 @@ export const site = {
   tagline: 'Comunicazione e innovazione digitale',
   description:
     'Raccontiamo la tua attività con contenuti, foto e video, e costruiamo siti, app e automazioni che la fanno crescere. Da Mazara del Vallo, in tutta Italia.',
-  email: 'info@vtechstudio.com',
+  email: 'info@catvi.it',
   area: 'Mazara del Vallo (TP), Sicilia · da remoto in tutta Italia',
   social: [] as { label: string; url: string }[],
 }

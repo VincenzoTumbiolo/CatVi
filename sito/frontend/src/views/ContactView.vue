@@ -7,6 +7,7 @@ import PageHero from '@/components/PageHero.vue'
 
 const form = reactive({ name: '', email: '', business: '', needs: [] as string[], message: '' })
 const sent = ref(false)
+const l = contact.letter
 
 function submit() {
   window.location.href = contactMailto(form)
@@ -15,192 +16,271 @@ function submit() {
 </script>
 
 <template>
-  <PageHero eyebrow="Contatti" :title="contact.title" :lead="contact.lead" />
+  <PageHero :label="contact.label" :title="contact.title" :lead="contact.lead" />
 
-  <section class="section contact">
-    <div class="wrap grid">
-      <form class="card form" @submit.prevent="submit">
-        <div class="row">
-          <label>
-            Nome e cognome
-            <input v-model.trim="form.name" required autocomplete="name" />
+  <section class="section paper contact">
+    <div class="wrap">
+      <form class="letter" @submit.prevent="submit">
+        <p class="line">
+          {{ l.hello }}
+          <label class="field">
+            <span class="sr-only">Nome e cognome</span>
+            <input v-model.trim="form.name" required autocomplete="name" :placeholder="l.name" />
           </label>
-          <label>
-            Email
-            <input v-model.trim="form.email" type="email" required autocomplete="email" />
-          </label>
-        </div>
-        <label>
-          <span>Attività o ente <span class="optional">(facoltativo)</span></span>
-          <input v-model.trim="form.business" autocomplete="organization" />
-        </label>
-        <fieldset>
-          <legend>Di cosa hai bisogno?</legend>
-          <label v-for="n in contact.needs" :key="n" class="chip">
+          {{ l.from }}
+          <label class="field">
+            <span class="sr-only">Attività o ente (facoltativo)</span>
+            <input
+              v-model.trim="form.business"
+              autocomplete="organization"
+              :placeholder="l.business"
+            /> </label
+          ><span class="dot">.</span>
+        </p>
+
+        <fieldset class="line">
+          <legend>{{ l.need }}</legend>
+          <label v-for="n in contact.needs" :key="n" class="pick">
             <input v-model="form.needs" type="checkbox" :value="n" />
             <span>{{ n }}</span>
           </label>
         </fieldset>
-        <label>
-          Raccontaci il tuo progetto
-          <textarea v-model.trim="form.message" required rows="6"></textarea>
+
+        <p class="line">
+          {{ l.write }}
+          <label class="field">
+            <span class="sr-only">Email</span>
+            <input
+              v-model.trim="form.email"
+              type="email"
+              required
+              autocomplete="email"
+              :placeholder="l.email"
+            /> </label
+          ><span class="dot">.</span>
+        </p>
+
+        <label class="line story">
+          <span>{{ l.project }}</span>
+          <textarea
+            v-model.trim="form.message"
+            required
+            rows="5"
+            :placeholder="l.message"
+          ></textarea>
         </label>
-        <button class="btn btn-primary" type="submit">Prepara l’email</button>
-        <p v-if="sent" class="sent" role="status">{{ contact.sent }}</p>
+
+        <div class="send">
+          <button class="btn btn-primary" type="submit">
+            {{ contact.submit }} <span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <p v-if="sent" class="sent" role="status">{{ contact.sent }}</p>
+        </div>
       </form>
 
-      <aside class="side">
-        <div class="card info">
-          <h2>Scrivici direttamente</h2>
+      <div class="info">
+        <div>
+          <h2 class="label">{{ contact.direct }}</h2>
           <a :href="`mailto:${site.email}`" class="mail">{{ site.email }}</a>
         </div>
-        <div class="card info">
-          <h2>Dove lavoriamo</h2>
+        <div>
+          <h2 class="label">{{ contact.where }}</h2>
           <p>{{ site.area }}</p>
         </div>
-      </aside>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
 .contact {
-  padding-top: 0;
+  padding-top: clamp(64px, 8vw, 112px);
 }
 
-.grid {
+.letter {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  align-items: start;
-  gap: 24px;
+  gap: clamp(28px, 4vw, 44px);
+  max-width: 1080px;
 }
 
-.form {
-  display: grid;
-  gap: 20px;
-  padding: clamp(24px, 4vw, 40px);
+.line {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 600 clamp(1.5rem, 3.4vw, 2.8rem) / 1.5 var(--font-heading);
+  letter-spacing: -0.03em;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+.field {
+  display: inline-block;
 }
 
-label {
-  display: grid;
-  gap: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
+.field input,
+textarea {
+  border: 0;
+  background: transparent;
+  color: var(--ottanio);
+  font: inherit;
+  letter-spacing: inherit;
 }
 
-.optional {
-  color: var(--muted);
+.field input {
+  field-sizing: content;
+  min-width: 8ch;
+  max-width: 100%;
+  width: 14ch;
+  padding: 0 4px;
+  border-bottom: 2px solid var(--line);
+  transition: border-color 0.3s var(--ease);
+}
+
+@supports (field-sizing: content) {
+  .field input {
+    width: auto;
+  }
+}
+
+.field input::placeholder,
+textarea::placeholder {
+  color: color-mix(in srgb, var(--ink) 38%, transparent);
+  font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 400;
 }
 
-input:not([type='checkbox']),
-textarea {
-  width: 100%;
-  padding: 14px 16px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 1rem/1.5 var(--font-body);
-}
-
-input:focus,
+.field input:focus,
 textarea:focus {
-  border-color: var(--cyan);
   outline: none;
-  box-shadow: 0 0 0 4px var(--cyan-soft);
+  border-color: var(--magenta);
 }
 
-textarea {
-  resize: vertical;
+legend {
+  float: left;
+  margin-right: 0.3em;
 }
 
 fieldset {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-legend {
-  margin-bottom: 10px;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.chip {
+.pick {
   position: relative;
   display: inline-flex;
-  font-weight: 500;
 }
 
-.chip input {
+.pick input {
   position: absolute;
   opacity: 0;
 }
 
-.chip span {
-  padding: 10px 16px;
+.pick span {
+  padding: 8px 18px;
   border: 1.5px solid var(--line);
   border-radius: var(--pill);
+  font: 500 clamp(0.95rem, 1.4vw, 1.1rem) / 1.3 var(--font-mono);
+  letter-spacing: -0.02em;
   cursor: pointer;
+  transition:
+    background-color 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    color 0.3s var(--ease);
 }
 
-.chip input:checked + span {
-  border-color: var(--petrol);
-  background: var(--petrol);
+.pick span:hover {
+  border-color: var(--ottanio);
+}
+
+.pick input:checked + span {
+  border-color: var(--ottanio);
+  background: var(--ottanio);
   color: #fff;
 }
 
-.chip input:focus-visible + span {
-  outline: 3px solid var(--cyan);
+.pick input:focus-visible + span {
+  outline: 3px solid var(--magenta);
   outline-offset: 2px;
 }
 
-.form .btn {
-  justify-self: start;
+.story {
+  display: grid;
+  gap: 12px;
+}
+
+textarea {
+  width: 100%;
+  padding: 18px 20px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  font: 400 1.1rem/1.6 var(--font-body);
+  letter-spacing: 0;
+  resize: vertical;
+  transition: border-color 0.3s var(--ease);
+}
+
+.send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
 }
 
 .sent {
-  color: var(--petrol);
+  color: var(--ottanio);
   font-weight: 600;
-}
-
-.side {
-  display: grid;
-  gap: 24px;
 }
 
 .info {
   display: grid;
-  gap: 10px;
-  padding: 28px;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-top: clamp(64px, 9vw, 120px);
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.info > div {
+  display: grid;
+  gap: 12px;
 }
 
 .info h2 {
-  font-size: 1.2rem;
+  font-size: 0.78rem;
 }
 
+.mail,
 .info p {
-  color: var(--muted);
-}
-
-.mail {
-  font-weight: 600;
+  font: 600 clamp(1.1rem, 2vw, 1.5rem) / 1.3 var(--font-heading);
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 860px) {
-  .grid,
-  .row {
+.mail {
+  color: var(--ottanio);
+}
+
+.mail:hover {
+  color: var(--magenta);
+}
+
+@media (max-width: 700px) {
+  .field,
+  .field input {
+    display: block;
+    width: 100%;
+  }
+
+  .dot {
+    display: none;
+  }
+
+  legend {
+    float: none;
+    margin-bottom: 8px;
+  }
+
+  .info {
     grid-template-columns: 1fr;
   }
 }

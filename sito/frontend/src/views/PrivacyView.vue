@@ -4,8 +4,8 @@ import PageHero from '@/components/PageHero.vue'
 </script>
 
 <template>
-  <PageHero eyebrow="Privacy" title="Come trattiamo i tuoi dati" />
-  <section class="section text">
+  <PageHero label="Privacy" title="Come trattiamo i tuoi dati" />
+  <section class="section paper text">
     <div class="wrap prose">
       <p>
         Questo sito non usa cookie di profilazione, non raccoglie statistiche sulle visite e non
@@ -28,10 +28,6 @@ import PageHero from '@/components/PageHero.vue'
 </template>
 
 <style scoped>
-.text {
-  padding-top: 0;
-}
-
 .prose {
   display: grid;
   gap: 18px;
@@ -40,8 +36,12 @@ import PageHero from '@/components/PageHero.vue'
 }
 
 .prose h2 {
-  margin-top: 16px;
-  font-size: 1.5rem;
+  margin-top: 24px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.prose a {
+  color: var(--ottanio);
 }
 
 .prose p {

@@ -6,8 +6,11 @@ agency website in `sito/`.
 
 - `sito/frontend`: Vue 3 + TS + Vue Router, no UI library (owner's choice: full freedom on the
   look). Identity in `site.config.ts`, every text in `src/content/site.ts`, page meta in
-  `src/content/pages.ts`, palette and base components in `src/assets/theme.css` (use its variables,
-  never hard-code colors outside SVG art). Illustrations are hand-written SVG in the palette.
+  `src/content/pages.ts`, palette and base styles in `src/assets/theme.css` (use its variables,
+  never hard-code colors outside SVG art), motion helpers (`v-reveal`, `v-scramble`,
+  `useScrollProgress`) in `src/motion.ts`. Base colour is ottanio (`--ottanio*`); the design idea is
+  "story + code": serif italic (`.serif`) for the story voice, mono (`.mono`) for the code voice.
+  Every animation must degrade under `prefers-reduced-motion`. Covers are hand-written SVG.
 - `sito/infrastructure`: Pulumi Go mirroring VTechProfessional (`main.go` → `config` → `src` →
   `src/site`): private S3 bucket, CloudFront with SPA routing function and security headers, ACM +
   Route 53 only with `domain_name`. Project `catvi-site`, stack `organization/catvi-site/<SITE_PREFIX>`,
