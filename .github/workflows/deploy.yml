@@ -3,7 +3,7 @@ name: Deploy
 # Every push/merge to main that touches the site: the same checks as pull requests, then
 # `pulumi up` of the hosting (bucket, certificate, CloudFront, DNS), the upload of the site to S3
 # and the CloudFront invalidation. Settings from the PROD_ENV_FILE_EU_CENTRAL_1 secret
-# (deployConfiguration/sito, outside git). Changes to doc/ deploy nothing.
+# (_config/catvi, outside git). Changes to doc/ deploy nothing.
 on:
   push:
     branches: [main]
@@ -52,7 +52,7 @@ jobs:
           [[ -n "$PULUMI_CONFIG_PASSPHRASE" ]] || missing+=" the PULUMI_CONFIG_PASSPHRASE secret (Settings → Secrets and variables → Actions → Secrets, repository level, not an environment);"
           [[ -n "$PULUMI_BUCKET" ]] || missing+=" the PULUMI_BUCKET variable (Settings → Secrets and variables → Actions → Variables, value vtechstudio-infrastructure-state: a variable, not a secret);"
           if [[ -n "$missing" ]]; then
-            echo "::error title=Pulumi state not configured::Missing$missing run deployConfiguration/sito/setup-github.sh or add it by hand. Nothing was deployed."
+            echo "::error title=Pulumi state not configured::Missing$missing run _config/catvi/setup-github.sh or add it by hand. Nothing was deployed."
             exit 1
           fi
           bash .github/scripts/load-deploy-config.sh

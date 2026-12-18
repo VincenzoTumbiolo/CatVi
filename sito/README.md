@@ -8,7 +8,7 @@ statici su S3 + CloudFront nell'account AWS vtechstudio, hosting in Pulumi Go.
 | `frontend/` | Il sito (Vite, Vue Router, Vitest) |
 | `infrastructure/` | Hosting Pulumi: bucket S3 privato, CloudFront, certificato ACM e DNS Route 53 (questi ultimi solo con un dominio) |
 | `../.github/workflows/` | `pr-check.yml` (pull request verso `main`) e `deploy.yml` (push su `main`) |
-| `../deployConfiguration/sito/` | Env file e guida al primo deploy (fuori da git) |
+| `~/Documents/Work/Personal/_config/catvi/` | Env file e guida al primo deploy (fuori da git) |
 
 ## Comandi
 
@@ -66,6 +66,6 @@ Il modulo contatti non ha backend: apre il programma di posta con il messaggio p
 Solo dalla pipeline, a ogni push su `main` che tocca `sito/` o `.github/` (i documenti in `doc/` non
 pubblicano nulla). Per ora il sito risponde su `https://catvi.vtechstudio.com` (sottodominio con zona
 Route 53 propria, delegata dallo stack con `parent_zone_id`); senza dominio userebbe `dxxxx.cloudfront.net`. Preparazione una tantum:
-`../deployConfiguration/sito/README.md`.
+`~/Documents/Work/Personal/_config/catvi/README.md`.
 
 Nessuna nuova variabile d'ambiente per lo sviluppo locale.

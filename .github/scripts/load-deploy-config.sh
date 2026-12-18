@@ -6,7 +6,7 @@ set -euo pipefail
 
 ENVIRONMENT_FILE="${ENVIRONMENT_FILE:-${PRODUCTION_ENV:-}}"
 if [[ -z "$ENVIRONMENT_FILE" ]]; then
-  echo "::error title=Deploy configuration missing::The PROD_ENV_FILE_EU_CENTRAL_1 repository secret is empty or not readable by this run (Dependabot and fork PRs cannot read secrets). Nothing was deployed. Set it from deployConfiguration/sito (README)."
+  echo "::error title=Deploy configuration missing::The PROD_ENV_FILE_EU_CENTRAL_1 repository secret is empty or not readable by this run (Dependabot and fork PRs cannot read secrets). Nothing was deployed. Set it from _config/catvi (README)."
   exit 1
 fi
 
@@ -33,7 +33,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     value="${BASH_REMATCH[1]}"
   fi
   if [[ "$value" == *"<"*">"* ]]; then
-    echo "::error title=Deploy configuration incomplete::$key (line $line_no) still holds a <placeholder>. Fill it in deployConfiguration/sito and update the secret."
+    echo "::error title=Deploy configuration incomplete::$key (line $line_no) still holds a <placeholder>. Fill it in _config/catvi and update the secret."
     exit 1
   fi
   if [[ ${#value} -ge 4 && "$public_keys" != *" $key "* ]]; then
