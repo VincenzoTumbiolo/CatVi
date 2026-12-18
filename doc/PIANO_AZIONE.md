@@ -53,7 +53,9 @@ Prima dell'azienda, l'accordo tra di noi. È la fase che più spesso si salta e 
 - Ruoli e responsabilità: chi decide su cosa, chi segue il cliente, chi fa i preventivi.
 - Soldi: quote, capitale iniziale, come si dividono gli utili, compensi per il lavoro operativo.
 - Rapporto con VTech Studio e VTech Hub: confluiscono in CatVi, restano separati con un accordo di
-  rivendita, oppure CatVi è il canale commerciale del Hub?
+  rivendita, oppure CatVi è il canale commerciale del Hub? *Proposta di Vincenzo (18 dicembre 2026):
+  VTech confluisce in CatVi; fino ad allora Vincenzo continua a svilupparlo per conto suo. Tutta
+  l'infrastruttura è descritta in codice (Pulumi), quindi spostarla su un account di CatVi è veloce.*
 - Cosa succede se uno dei due esce.
 
 **Prodotto:** `doc/01_PATTO_SOCI.md` (poi da trasformare in patti parasociali con un professionista).
@@ -109,6 +111,10 @@ Da valutare insieme al commercialista, non decidere da soli:
 - Contratti tipo: preventivo, condizioni generali, cessione dei diritti su foto e video, liberatorie
   per le persone riprese, nomina a responsabile del trattamento dati (GDPR).
 
+*Proposta di Vincenzo (18 dicembre 2026): si parte dopo l'estate 2027 con prestazione occasionale e
+si costituisce la società appena possibile. Solo il dominio si compra subito, intestato a una persona e
+poi trasferito alla società.*
+
 **Prodotti:** `doc/08_FORMA_GIURIDICA.md`, cartella `modelli/` (contratti e liberatorie).
 
 ### Fase 5 — Presenza e primi clienti (settimane 8–10 e oltre)
@@ -150,7 +156,7 @@ Il magenta accanto ai tre toni di blu e verde racconta bene la coppia: tecnologi
 | --- | --- | --- | --- |
 | 1 | Tempo e impegno di ciascuno | 0 | Entrambi |
 | 2 | Quote, capitale, divisione utili | 0 | Entrambi + commercialista |
-| 3 | Rapporto con VTech Studio / VTech Hub | 0 | Entrambi |
+| 3 | Rapporto con VTech Studio / VTech Hub (proposta: VTech confluisce in CatVi) | 0 | Entrambi |
 | 4 | Clienti ideali e territorio | 1 | Entrambi, dopo le interviste |
 | 5 | I 3 pacchetti di partenza e i prezzi | 2 | Entrambi |
 | 6 | Nome definitivo | 3 | Entrambi |

@@ -18,7 +18,7 @@ agency website in `sito/`.
 - CI: `.github/workflows/pr-check.yml` (PRs to main) and `deploy.yml` (push to main touching `sito/`
   or `.github/`), settings from the `PROD_ENV_FILE_EU_CENTRAL_1` secret via
   `.github/scripts/load-deploy-config.sh`. Deploy role: the shared `githubDeployRole`. No artifacts.
-- `deployConfiguration/` is gitignored (env file and deploy guide): never commit it, never touch env files.
+- Env file and deploy guide live outside the repo in `~/Documents/Work/Personal/_config/catvi/`: never copy them here, never touch env files.
 
 Rules: AWS only with `AWS_PROFILE=vtech`; never deploy or `pulumi up` (preview is fine); work on
 `development`, push only when asked, never push `main`; `make -C sito lint test build` green before

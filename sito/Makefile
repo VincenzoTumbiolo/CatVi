@@ -4,7 +4,7 @@ SHELL := bash
 
 NPM ?= npm
 GO ?= go
-ENV_FILE ?= ../deployConfiguration/sito/PROD_ENV_FILE_EU_CENTRAL_1.env
+ENV_FILE ?= $(HOME)/Documents/Work/Personal/_config/catvi/PROD_ENV_FILE_EU_CENTRAL_1.env
 
 .PHONY: help install dev build lint test infra-lint infra-test infra-preview
 
