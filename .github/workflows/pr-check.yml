@@ -27,10 +27,10 @@ jobs:
         working-directory: sito/frontend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js (with npm cache)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -55,10 +55,10 @@ jobs:
         working-directory: sito/infrastructure
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: sito/infrastructure/go.mod
           cache-dependency-path: sito/infrastructure/go.sum
